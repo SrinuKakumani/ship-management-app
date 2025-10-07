@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="./styles/register.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="row align-items-center" id="registration-form">
+            <div class="col-sm-6 mx-auto shadow rounded-4 px-4 py-5">
+                <form onsubmit="login(event)">
+                    <h2 class="text-center">Login</h2>
+                    <p id="errorMsg" class="text-danger"></p>
+                    <div class="mb-4">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username">
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        if (localStorage.getItem('access-token')) {
+            window.location.href = './views/list-ships.html';
+        }
+
+        async function login(event) {
+            event.preventDefault();
+            var requestBody = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/users/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                const parsedResponse = await response.json();
+                if (response.status === 401) {
+                    document.getElementById('errorMsg').innerHTML = parsedResponse.error || parsedResponse.detail; 
+                } else {
+                    localStorage.setItem('access-token', parsedResponse.access);
+                    localStorage.setItem('user-id', parsedResponse.user_id);
+                    window.alert('Logged In successfully');
+                    window.location.href = './views/list-ships.html';
+                }
+            } catch(error) {
+                console.log(error);
+            }
+        }
+
+
+    </script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+.cursor-pointer {
+    cursor: pointer;
+}
+
+#general-info-details, #maintenance-history-details, #ship-components-details {
+    display: none;
+}
+
+.show-details {
+    display: block !important;
+}
